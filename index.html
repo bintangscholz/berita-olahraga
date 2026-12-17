@@ -133,7 +133,7 @@ function catOf(it){var t=(it.title+" "+it.description).toLowerCase();for(var i=1
 function fmtDate(iso){var d=new Date(iso);if(isNaN(d))return "";var diff=(Date.now()-d.getTime())/1000;if(diff<3600)return Math.max(1,Math.floor(diff/60))+" menit lalu";if(diff<86400)return Math.floor(diff/3600)+" jam lalu";return d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});}
 function fetchT(url,ms){if(!window.AbortController)return fetch(url);var c=new AbortController();var t=setTimeout(function(){c.abort();},ms);return fetch(url,{signal:c.signal}).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);throw e;});}
 function loadNational(src){return fetchT(src.url,8000).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){var posts=(j&&j.data&&j.data.posts)||[];return posts.map(function(p){return{title:p.title||"",description:stripHtml(p.description||""),link:p.link||"#",thumbnail:p.thumbnail||"",pubDate:p.pubDate||"",source:src.name,scope:"nasional"};});}).catch(function(){return[];});}
-function loadIntl(src){var proxy="https://api.allorigins.win/raw?url="+encodeURIComponent(src.url);return fetchT(proxy,12000).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(xml){var doc=new DOMParser().parseFromString(xml,"text/xml");var items=Array.prototype.slice.call(doc.querySelectorAll("item")).slice(0,30);return items.map(function(it){function tx(tag){var e=it.getElementsByTagName(tag)[0];return e?e.textContent.trim():"";}var thumb="";var media=it.getElementsByTagName("media:thumbnail")[0]||it.getElementsByTagName("media:content")[0];if(media)thumb=media.getAttribute("url")||"";return{title:tx("title"),description:stripHtml(tx("description")),link:tx("link"),thumbnail:thumb,pubDate:tx("pubDate"),source:src.name,scope:"internasional"};});}).catch(function(){return[];});}
+function loadIntl(src){var proxy="https://api.allorigins.win/raw?url="+encodeURIComponent(src.url);return fetchT(proxy,8000).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(xml){var doc=new DOMParser().parseFromString(xml,"text/xml");var items=Array.prototype.slice.call(doc.querySelectorAll("item")).slice(0,30);return items.map(function(it){function tx(tag){var e=it.getElementsByTagName(tag)[0];return e?e.textContent.trim():"";}var thumb="";var media=it.getElementsByTagName("media:thumbnail")[0]||it.getElementsByTagName("media:content")[0];if(media)thumb=media.getAttribute("url")||"";return{title:tx("title"),description:stripHtml(tx("description")),link:tx("link"),thumbnail:thumb,pubDate:tx("pubDate"),source:src.name,scope:"internasional"};});}).catch(function(){return[];});}
 function renderCats(){els.cats.innerHTML=CATS.map(function(c){return '<button type="button" class="cat'+(state.cat===c[0]?" active":"")+'" data-cat="'+c[0]+'">'+c[1]+"</button>";}).join("");}
 function filtered(){return state.items.filter(function(it){if(state.scope!=="semua"&&it.scope!==state.scope)return false;if(state.cat!=="semua"&&catOf(it)!==state.cat)return false;if(state.q&&(it.title+" "+it.description+" "+it.source).toLowerCase().indexOf(state.q)===-1)return false;return true;});}
 function render(){renderCats();var list=filtered();var shown=list.slice(0,state.limit);
@@ -147,14 +147,14 @@ function showJadwal(){document.getElementById("jadwal").hidden=false;els.grid.st
 els.cats.addEventListener("click",function(e){var b=e.target.closest(".cat");if(!b)return;state.cat=b.dataset.cat;state.limit=PAGE;render();});
 els.moreBtn.addEventListener("click",function(){state.limit+=PAGE;render();});
 els.q.addEventListener("input",function(){state.q=els.q.value.trim().toLowerCase();state.limit=PAGE;if(state.q){state.scope="semua";state.cat="semua";showBerita();var tabs=document.getElementById("scopeTabs");Array.prototype.forEach.call(tabs.children,function(c){c.classList.toggle("active",c.dataset.scope==="semua");});}render();});
-var pendingLoads=2;
+var pendingLoads=NATIONAL.length+INTL.length;
 function mergeItems(newItems){var seen={};state.items.forEach(function(it){seen[(it.link||it.title).toLowerCase()]=1;});
  newItems.forEach(function(it){var key=(it.link||it.title).toLowerCase();if(!it.title||seen[key])return;seen[key]=1;state.items.push(it);});
  state.items.sort(function(a,b){return new Date(b.pubDate)-new Date(a.pubDate);});
  if(document.getElementById("jadwal").hidden)render();}
 function loadDone(){pendingLoads--;if(pendingLoads<=0&&!state.items.length){state.items=FALLBACK;if(document.getElementById("jadwal").hidden)render();}setTimeout(sendH,300);setTimeout(sendH,1200);}
-Promise.all(NATIONAL.map(loadNational)).then(function(groups){groups.forEach(mergeItems);loadDone();});
-Promise.all(INTL.map(loadIntl)).then(function(groups){groups.forEach(mergeItems);loadDone();});
+NATIONAL.forEach(function(src){loadNational(src).then(function(items){mergeItems(items);loadDone();});});
+INTL.forEach(function(src){loadIntl(src).then(function(items){mergeItems(items);loadDone();});});
 renderCats();
 
 /* ===== Jadwal pertandingan ===== */
