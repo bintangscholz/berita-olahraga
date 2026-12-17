@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berita Olahraga - Sepak Bola, MotoGP, Badminton Nasional dan Internasional</title>
+<meta name="description" content="Berita olahraga nasional dan internasional terbaru: sepak bola, Timnas Indonesia, Liga 1, MotoGP, F1, badminton, basket. Baca ringkasannya langsung di sini, gratis tanpa login.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ffffff' stroke='%2316a34a' stroke-width='6'/%3E%3Cpolygon points='50,32 66,44 60,62 40,62 34,44' fill='%2316a34a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#14261a;background:#f2f7f2;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{background:linear-gradient(135deg,#14532d,#16a34a 55%,#22c55e);color:#fff;padding:30px 18px 26px;text-align:center;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:50%;bottom:-90px;width:340px;height:340px;border:3px solid rgba(255,255,255,.18);border-radius:50%;transform:translateX(-50%)}
+.ball{width:58px;height:58px;margin:0 auto 8px;display:block;position:relative;z-index:1}
+h1{margin:0;font-size:clamp(1.9rem,6vw,2.8rem);font-weight:800;letter-spacing:-.02em;position:relative;z-index:1}
+.tag{margin:8px auto 0;max-width:560px;color:#dcfce7;font-size:.98rem;line-height:1.6;position:relative;z-index:1}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 50px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 14px}
+.tab{min-height:44px;padding:10px 22px;border-radius:999px;border:2px solid #16a34a;background:#fff;color:#14532d;font:inherit;font-weight:800;cursor:pointer}
+.tab.active{background:#16a34a;color:#fff}
+.searchrow{display:flex;gap:10px;max-width:640px;margin:0 auto}
+.searchbox{position:relative;flex:1}
+.searchbox svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#6b7f6f;pointer-events:none}
+#q{width:100%;min-height:50px;border-radius:999px;border:1px solid #cfe3d2;background:#fff;color:#14261a;padding:12px 18px 12px 44px;font-size:1rem;font-family:inherit;box-shadow:0 6px 18px rgba(20,83,45,.08)}
+.cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+.cat{min-height:38px;padding:8px 16px;border-radius:999px;border:1px solid #cfe3d2;background:#fff;color:#3f5a46;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+.cat.active{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.info{text-align:center;color:#5b7261;font-size:.88rem;font-weight:600;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px;margin-top:18px}
+.card{background:#fff;border:1px solid #e2efe4;border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(20,83,45,.08);cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;width:100%;display:flex;flex-direction:column}
+.card:active{transform:scale(.99)}
+.thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#16a34a,#f59e0b);position:relative;overflow:hidden;display:block}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:10px;left:10px;background:#14532d;color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.badge.intl{background:#b45309}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.meta{font-size:.78rem;color:#6b7f6f;font-weight:700}
+.meta b{color:#16a34a}
+.card h2{margin:0;font-size:1.05rem;line-height:1.45;font-weight:800}
+.card p{margin:0;color:#4b5f50;font-size:.92rem;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.read{margin-top:auto;color:#16a34a;font-weight:800;font-size:.9rem}
+.empty{text-align:center;color:#5b7261;padding:50px 16px;font-weight:600}
+.modal{position:fixed;inset:0;z-index:50;display:none;background:rgba(10,30,16,.62);padding:14px;overflow-y:auto}
+.modal.open{display:block}
+.sheet{max-width:760px;margin:24px auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+.sheet img.hero{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:linear-gradient(135deg,#16a34a,#f59e0b)}
+.sheet .pad{padding:22px clamp(18px,5vw,36px) 30px}
+.sheet h2{margin:8px 0 10px;font-size:clamp(1.35rem,4.5vw,1.9rem);line-height:1.35;font-weight:800}
+.sheet .desc{color:#33473a;font-size:1.02rem;line-height:1.85;white-space:pre-line}
+.close{position:sticky;top:0;float:right;margin:12px;width:44px;height:44px;border-radius:50%;border:0;background:#14532d;color:#fff;font-size:1.2rem;cursor:pointer;z-index:2}
+.srcbtn{display:inline-block;margin-top:22px;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;padding:13px 24px;border-radius:999px}
+.note{margin-top:14px;color:#6b7f6f;font-size:.85rem;line-height:1.6}
+footer{text-align:center;color:#5b7261;font-size:.85rem;line-height:1.7;padding:26px 16px 40px;border-top:1px solid #e2efe4;background:#fff}
+footer a{color:#16a34a;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <svg class="ball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#fff"/><polygon points="50,30 68,43 61,64 39,64 32,43" fill="#14532d"/><path d="M50 30 L50 8 M68 43 L88 36 M61 64 L74 82 M39 64 L26 82 M32 43 L12 36" stroke="#14532d" stroke-width="4"/></svg>
+  <h1>Berita Olahraga</h1>
+  <p class="tag">Sepak bola, Timnas Indonesia, MotoGP, F1, badminton, dan olahraga lain. Nasional dan internasional, diperbarui otomatis.</p>
+</header>
+<main class="wrap">
+  <div class="tabs" id="scopeTabs">
+    <button type="button" class="tab active" data-scope="semua">Semua</button>
+    <button type="button" class="tab" data-scope="nasional">🇮🇩 Nasional</button>
+    <button type="button" class="tab" data-scope="internasional">🌍 Internasional</button>
+  </div>
+  <div class="searchrow"><div class="searchbox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Cari berita, mis. Timnas, Persija, MotoGP..." aria-label="Cari berita olahraga">
+  </div></div>
+  <div class="cats" id="cats"></div>
+  <p class="info" id="info">Memuat berita olahraga terbaru...</p>
+  <section class="grid" id="grid" aria-label="Daftar berita olahraga"></section>
+  <p class="empty" id="empty" hidden>Tidak ada berita yang cocok. Coba kata kunci atau kategori lain ya.</p>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Baca berita">
+  <article class="sheet">
+    <button type="button" class="close" id="closeBtn" aria-label="Tutup">✕</button>
+    <img class="hero" id="mImg" alt="">
+    <div class="pad">
+      <p class="meta" id="mMeta"></p>
+      <h2 id="mTitle"></h2>
+      <p class="desc" id="mDesc"></p>
+      <a class="srcbtn" id="mLink" href="#" target="_blank" rel="noopener">Baca selengkapnya di sumber ↗</a>
+      <p class="note">Ringkasan di atas berasal dari API/RSS sumber berita. Isi lengkap artikel tersedia di situs sumber melalui tombol di atas.</p>
+    </div>
+  </article>
+</div>
+<footer>
+  © 2026 Berita Olahraga. Dibuat oleh Bintang.<br>
+  <a href="https://bintangscholz.github.io/">bintangscholz.github.io</a><br>
+  Sumber berita: CNN Indonesia, ANTARA, Republika, Okezone, dan BBC Sport melalui API/RSS publik.
+</footer>
+<script>
+(function(){
+"use strict";
+var NATIONAL=[
+ {name:"CNN Indonesia",url:"https://api-berita-indonesia.vercel.app/cnn/olahraga"},
+ {name:"ANTARA",url:"https://api-berita-indonesia.vercel.app/antara/olahraga"},
+ {name:"Republika",url:"https://api-berita-indonesia.vercel.app/republika/bola"},
+ {name:"Okezone",url:"https://api-berita-indonesia.vercel.app/okezone/bola"}
+];
+var INTL=[
+ {name:"BBC Sport",url:"https://feeds.bbci.co.uk/sport/rss.xml"},
+ {name:"BBC Football",url:"https://feeds.bbci.co.uk/sport/football/rss.xml"}
+];
+var CATS=[
+ ["semua","Semua Cabang"],
+ ["bola","Sepak Bola",/bola|timnas|liga|persija|persib|arema|pssi|gol|striker|football|premier|champions|world cup|fifa|uefa|arsenal|liverpool|madrid|barcelona|united|chelsea/i],
+ ["balap","MotoGP & Balap",/motogp|moto2|moto3|f1|formula|grand prix|balap|marquez|rossi|verstappen|hamilton/i],
+ ["badminton","Badminton",/badminton|bulu tangkis|pbsi|ginting|jonatan|fajar|apriyani|bwf/i],
+ ["basket","Basket",/basket|nba|ibl|lebron|warriors|lakers/i],
+ ["lainnya","Lainnya",null]
+];
+var FALLBACK=[{title:"[Cadangan] Berita olahraga sedang tidak bisa dimuat",description:"Semua sumber berita sedang tidak terjangkau. Periksa koneksi internetmu lalu muat ulang halaman ini untuk membaca berita olahraga nasional dan internasional terbaru.",link:"https://bintangscholz.github.io/berita-olahraga/",thumbnail:"",pubDate:new Date().toISOString(),source:"Berita Olahraga",scope:"nasional"}];
+var state={items:[],scope:"semua",cat:"semua",q:""};
+var els={grid:document.getElementById("grid"),info:document.getElementById("info"),empty:document.getElementById("empty"),q:document.getElementById("q"),cats:document.getElementById("cats"),modal:document.getElementById("modal")};
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function stripHtml(s){var d=document.createElement("div");d.innerHTML=s||"";return (d.textContent||"").trim();}
+function catOf(it){var t=(it.title+" "+it.description).toLowerCase();for(var i=1;i<CATS.length-1;i++){if(CATS[i][2].test(t))return CATS[i][0];}return "lainnya";}
+function fmtDate(iso){var d=new Date(iso);if(isNaN(d))return "";var diff=(Date.now()-d.getTime())/1000;if(diff<3600)return Math.max(1,Math.floor(diff/60))+" menit lalu";if(diff<86400)return Math.floor(diff/3600)+" jam lalu";return d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});}
+function loadNational(src){return fetch(src.url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){var posts=(j&&j.data&&j.data.posts)||[];return posts.map(function(p){return{title:p.title||"",description:stripHtml(p.description||""),link:p.link||"#",thumbnail:p.thumbnail||"",pubDate:p.pubDate||"",source:src.name,scope:"nasional"};});}).catch(function(){return[];});}
+function loadIntl(src){var proxy="https://api.allorigins.win/raw?url="+encodeURIComponent(src.url);return fetch(proxy).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(xml){var doc=new DOMParser().parseFromString(xml,"text/xml");var items=Array.prototype.slice.call(doc.querySelectorAll("item")).slice(0,30);return items.map(function(it){function tx(tag){var e=it.getElementsByTagName(tag)[0];return e?e.textContent.trim():"";}var thumb="";var media=it.getElementsByTagName("media:thumbnail")[0]||it.getElementsByTagName("media:content")[0];if(media)thumb=media.getAttribute("url")||"";return{title:tx("title"),description:stripHtml(tx("description")),link:tx("link"),thumbnail:thumb,pubDate:tx("pubDate"),source:src.name,scope:"internasional"};});}).catch(function(){return[];});}
+function renderCats(){els.cats.innerHTML=CATS.map(function(c){return '<button type="button" class="cat'+(state.cat===c[0]?" active":"")+'" data-cat="'+c[0]+'">'+c[1]+"</button>";}).join("");}
+function filtered(){return state.items.filter(function(it){if(state.scope!=="semua"&&it.scope!==state.scope)return false;if(state.cat!=="semua"&&catOf(it)!==state.cat)return false;if(state.q&&(it.title+" "+it.description+" "+it.source).toLowerCase().indexOf(state.q)===-1)return false;return true;});}
+function render(){renderCats();var list=filtered();els.info.textContent=list.length+" berita ditampilkan dari "+state.items.length+" berita terbaru";els.empty.hidden=list.length>0;els.grid.innerHTML=list.map(function(it){var idx=state.items.indexOf(it);return '<button type="button" class="card" data-idx="'+idx+'"><span class="thumb">'+(it.thumbnail?'<img src="'+esc(it.thumbnail)+'" alt="" loading="lazy" onerror="this.remove()">':"")+'<span class="badge'+(it.scope==="internasional"?" intl":"")+'">'+(it.scope==="internasional"?"🌍 Internasional":"🇮🇩 Nasional")+'</span></span><span class="body"><span class="meta"><b>'+esc(it.source)+"</b> · "+esc(fmtDate(it.pubDate))+"</span><h2>"+esc(it.title)+"</h2><p>"+esc(it.description)+'</p><span class="read">Baca di sini →</span></span></button>';}).join("");}
+function openItem(it){var img=document.getElementById("mImg");img.src=it.thumbnail||"";img.style.display=it.thumbnail?"block":"none";document.getElementById("mMeta").innerHTML="<b>"+esc(it.source)+"</b> · "+(it.scope==="internasional"?"🌍 Internasional":"🇮🇩 Nasional")+" · "+esc(fmtDate(it.pubDate));document.getElementById("mTitle").textContent=it.title;document.getElementById("mDesc").textContent=it.description||"Ringkasan tidak tersedia dari sumber. Buka artikel lengkapnya melalui tombol di bawah.";document.getElementById("mLink").href=it.link;els.modal.classList.add("open");els.modal.scrollTop=0;document.body.style.overflow="hidden";}
+function closeModal(){els.modal.classList.remove("open");document.body.style.overflow="";}
+els.grid.addEventListener("click",function(e){var card=e.target.closest(".card");if(!card)return;openItem(state.items[Number(card.dataset.idx)]);});
+document.getElementById("closeBtn").addEventListener("click",closeModal);
+els.modal.addEventListener("click",function(e){if(e.target===els.modal)closeModal();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
+document.getElementById("scopeTabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;state.scope=b.dataset.scope;Array.prototype.forEach.call(this.children,function(c){c.classList.toggle("active",c===b);});render();});
+els.cats.addEventListener("click",function(e){var b=e.target.closest(".cat");if(!b)return;state.cat=b.dataset.cat;render();});
+els.q.addEventListener("input",function(){state.q=els.q.value.trim().toLowerCase();render();});
+var jobs=NATIONAL.map(loadNational).concat(INTL.map(loadIntl));
+Promise.all(jobs).then(function(groups){var all=[];groups.forEach(function(g){all=all.concat(g);});var seen={},dedup=[];all.forEach(function(it){var key=(it.link||it.title).toLowerCase();if(!it.title||seen[key])return;seen[key]=1;dedup.push(it);});dedup.sort(function(a,b){return new Date(b.pubDate)-new Date(a.pubDate);});state.items=dedup.length?dedup:FALLBACK;render();});
+renderCats();
+})();
+</script>
+</body>
+</html>
