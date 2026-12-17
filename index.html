@@ -137,7 +137,7 @@ els.modal.addEventListener("click",function(e){if(e.target===els.modal)closeModa
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
 document.getElementById("scopeTabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;state.scope=b.dataset.scope;Array.prototype.forEach.call(this.children,function(c){c.classList.toggle("active",c===b);});render();});
 els.cats.addEventListener("click",function(e){var b=e.target.closest(".cat");if(!b)return;state.cat=b.dataset.cat;render();});
-els.q.addEventListener("input",function(){state.q=els.q.value.trim().toLowerCase();render();});
+els.q.addEventListener("input",function(){state.q=els.q.value.trim().toLowerCase();if(state.q){state.scope="semua";state.cat="semua";var tabs=document.getElementById("scopeTabs");Array.prototype.forEach.call(tabs.children,function(c){c.classList.toggle("active",c.dataset.scope==="semua");});}render();});
 var jobs=NATIONAL.map(loadNational).concat(INTL.map(loadIntl));
 Promise.all(jobs).then(function(groups){var all=[];groups.forEach(function(g){all=all.concat(g);});var seen={},dedup=[];all.forEach(function(it){var key=(it.link||it.title).toLowerCase();if(!it.title||seen[key])return;seen[key]=1;dedup.push(it);});dedup.sort(function(a,b){return new Date(b.pubDate)-new Date(a.pubDate);});state.items=dedup.length?dedup:FALLBACK;render();});
 renderCats();
