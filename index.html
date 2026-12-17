@@ -141,6 +141,10 @@ els.q.addEventListener("input",function(){state.q=els.q.value.trim().toLowerCase
 var jobs=NATIONAL.map(loadNational).concat(INTL.map(loadIntl));
 Promise.all(jobs).then(function(groups){var all=[];groups.forEach(function(g){all=all.concat(g);});var seen={},dedup=[];all.forEach(function(it){var key=(it.link||it.title).toLowerCase();if(!it.title||seen[key])return;seen[key]=1;dedup.push(it);});dedup.sort(function(a,b){return new Date(b.pubDate)-new Date(a.pubDate);});state.items=dedup.length?dedup:FALLBACK;render();});
 renderCats();
+function sendH(){try{parent.postMessage({type:"berita-olahraga-height",height:document.documentElement.scrollHeight},"*");}catch(e){}}
+window.addEventListener("load",sendH);window.addEventListener("resize",sendH);
+if(window.ResizeObserver)new ResizeObserver(sendH).observe(document.body);
+setInterval(sendH,1500);
 })();
 </script>
 </body>
