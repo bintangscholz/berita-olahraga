@@ -169,7 +169,7 @@ function showJadwal(){document.getElementById("jadwal").hidden=false;els.grid.st
 els.cats.addEventListener("click",function(e){var b=e.target.closest(".cat");if(!b)return;state.cat=b.dataset.cat;render();});
 els.q.addEventListener("input",function(){state.q=els.q.value.trim().toLowerCase();if(state.q){state.scope="semua";state.cat="semua";showBerita();var tabs=document.getElementById("scopeTabs");Array.prototype.forEach.call(tabs.children,function(c){c.classList.toggle("active",c.dataset.scope==="semua");});}render();});
 var jobs=NATIONAL.map(loadNational).concat(INTL.map(loadIntl));
-Promise.all(jobs).then(function(groups){var all=[];groups.forEach(function(g){all=all.concat(g);});var seen={},dedup=[];all.forEach(function(it){var key=(it.link||it.title).toLowerCase();if(!it.title||seen[key])return;seen[key]=1;dedup.push(it);});dedup.sort(function(a,b){return new Date(b.pubDate)-new Date(a.pubDate);});state.items=dedup.length?dedup:FALLBACK;render();});
+Promise.all(jobs).then(function(groups){setTimeout(sendH,300);setTimeout(sendH,1200);var all=[];groups.forEach(function(g){all=all.concat(g);});var seen={},dedup=[];all.forEach(function(it){var key=(it.link||it.title).toLowerCase();if(!it.title||seen[key])return;seen[key]=1;dedup.push(it);});dedup.sort(function(a,b){return new Date(b.pubDate)-new Date(a.pubDate);});state.items=dedup.length?dedup:FALLBACK;render();});
 renderCats();
 
 /* ===== Jadwal pertandingan ===== */
@@ -209,13 +209,13 @@ function loadMlbb(){var jobs=[];
  return Promise.all(jobs).then(function(g){var all=[];g.forEach(function(x){all=all.concat(x);});return all;});}
 function loadJadwal(){if(sched.loaded||sched.loading){renderJadwal();return;}sched.loading=true;renderJadwal();
  var jobs=[loadTsdbLeague(4790,"bola","Sepak Bola"),loadTsdbLeague(4328,"bola","Sepak Bola"),loadTsdbLeague(4335,"bola","Sepak Bola"),loadTsdbLeague(4332,"bola","Sepak Bola"),loadTsdbLeague(4331,"bola","Sepak Bola"),loadTsdbLeague(4334,"bola","Sepak Bola"),loadTsdbLeague(4480,"bola","Sepak Bola"),loadTsdbLeague(4407,"balap","MotoGP"),loadTsdbLeague(4370,"balap","Balap"),loadTsdbDays(),loadMlbb()];
- Promise.all(jobs).then(function(groups){var all=[];groups.forEach(function(g){all=all.concat(g);});
+ Promise.all(jobs).then(function(groups){setTimeout(sendH,300);setTimeout(sendH,1200);var all=[];groups.forEach(function(g){all=all.concat(g);});
   var now=Date.now()-3*3600*1000,seen={},out=[];
   all.forEach(function(it){if(!it.home||isNaN(it.when)||it.when.getTime()<now)return;var key=it.when.toISOString()+"|"+it.home+"|"+it.away;if(seen[key])return;seen[key]=1;out.push(it);});
   out.sort(function(a,b){return a.when-b.when;});
   sched.items=out.slice(0,120);sched.loaded=true;sched.loading=false;renderJadwal();});}
 
-function sendH(){try{parent.postMessage({type:"berita-olahraga-height",height:document.documentElement.scrollHeight},"*");}catch(e){}}
+function sendH(){try{var h=Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0,document.body?document.body.offsetHeight:0);parent.postMessage({type:"berita-olahraga-height",height:h},"*");}catch(e){}}
 window.addEventListener("load",sendH);window.addEventListener("resize",sendH);
 if(window.ResizeObserver)new ResizeObserver(sendH).observe(document.body);
 setInterval(sendH,1500);
