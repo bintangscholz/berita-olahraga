@@ -55,6 +55,25 @@ h1{margin:0;font-size:clamp(1.9rem,6vw,2.8rem);font-weight:800;letter-spacing:-.
 .note{margin-top:14px;color:#6b7f6f;font-size:.85rem;line-height:1.6}
 footer{text-align:center;color:#5b7261;font-size:.85rem;line-height:1.7;padding:26px 16px 40px;border-top:1px solid #e2efe4;background:#fff}
 footer a{color:#16a34a;font-weight:700;text-decoration:none}
+.sched-head{text-align:center;margin:6px 0 4px}
+.sched-head h2{margin:0;font-size:clamp(1.4rem,4vw,1.9rem);font-weight:800;color:#14532d}
+.sched-head p{margin:8px auto 0;color:#5b7261;font-size:.94rem;line-height:1.6;max-width:560px}
+.daygroup{margin-top:22px}
+.daygroup>h3{margin:0 0 10px;font-size:1rem;font-weight:800;color:#14532d;display:flex;align-items:center;gap:10px}
+.daygroup>h3::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#bbf7d0,transparent);border-radius:99px}
+.match{background:#fff;border:1px solid #e2efe4;border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 8px 22px rgba(20,83,45,.06);display:flex;gap:14px;align-items:center}
+.match .time{flex:none;text-align:center;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:8px 10px;min-width:74px}
+.match .time b{display:block;font-size:1.02rem;color:#14532d}
+.match .time span{font-size:.68rem;font-weight:800;letter-spacing:.06em;color:#16a34a}
+.match .who{flex:1;min-width:0}
+.match .teams{font-weight:800;font-size:1rem;line-height:1.45;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.match .teams img{width:26px;height:26px;object-fit:contain}
+.match .vs{color:#f59e0b;font-size:.8rem;font-weight:800}
+.match .comp{color:#5b7261;font-size:.85rem;font-weight:700;margin-top:3px}
+.match .tagcat{flex:none;font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#14532d;color:#fff;padding:5px 10px;border-radius:999px}
+.match .tagcat.mlbb{background:#7c3aed}.match .tagcat.balap{background:#b45309}.match .tagcat.badminton{background:#0e7490}
+@media(max-width:560px){.match{align-items:flex-start}.match .tagcat{display:none}}
+
 </style>
 </head>
 <body>
@@ -68,6 +87,7 @@ footer a{color:#16a34a;font-weight:700;text-decoration:none}
     <button type="button" class="tab active" data-scope="semua">Semua</button>
     <button type="button" class="tab" data-scope="nasional">🇮🇩 Nasional</button>
     <button type="button" class="tab" data-scope="internasional">🌍 Internasional</button>
+    <button type="button" class="tab" data-scope="jadwal">📅 Jadwal</button>
   </div>
   <div class="searchrow"><div class="searchbox">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -77,6 +97,14 @@ footer a{color:#16a34a;font-weight:700;text-decoration:none}
   <p class="info" id="info">Memuat berita olahraga terbaru...</p>
   <section class="grid" id="grid" aria-label="Daftar berita olahraga"></section>
   <p class="empty" id="empty" hidden>Tidak ada berita yang cocok. Coba kata kunci atau kategori lain ya.</p>
+  <section id="jadwal" hidden aria-label="Jadwal pertandingan">
+    <div class="sched-head"><h2>📅 Jadwal Pertandingan</h2>
+    <p>Jadwal mendatang sepak bola, MotoGP, badminton, dan esport MLBB. Semua jam dalam WIB.</p></div>
+    <div class="cats" id="schedCats"></div>
+    <p class="info" id="schedInfo">Memuat jadwal pertandingan...</p>
+    <div id="schedList"></div>
+    <p class="empty" id="schedEmpty" hidden>Belum ada jadwal mendatang untuk cabang ini dari sumber data. Coba cabang lain ya.</p>
+  </section>
 </main>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Baca berita">
   <article class="sheet">
@@ -94,7 +122,7 @@ footer a{color:#16a34a;font-weight:700;text-decoration:none}
 <footer>
   © 2026 Berita Olahraga. Dibuat oleh Bintang.<br>
   <a href="https://bintangscholz.github.io/">bintangscholz.github.io</a><br>
-  Sumber berita: CNN Indonesia, ANTARA, Republika, Okezone, dan BBC Sport melalui API/RSS publik.
+  Sumber berita: CNN Indonesia, ANTARA, Republika, Okezone, dan BBC Sport melalui API/RSS publik.<br>Sumber jadwal: TheSportsDB dan MPL Hub (data MPL/M8; data turunan Liquipedia berlisensi CC BY-SA 3.0).
 </footer>
 <script>
 (function(){
@@ -135,12 +163,58 @@ els.grid.addEventListener("click",function(e){var card=e.target.closest(".card")
 document.getElementById("closeBtn").addEventListener("click",closeModal);
 els.modal.addEventListener("click",function(e){if(e.target===els.modal)closeModal();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
-document.getElementById("scopeTabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;state.scope=b.dataset.scope;Array.prototype.forEach.call(this.children,function(c){c.classList.toggle("active",c===b);});render();});
+document.getElementById("scopeTabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;Array.prototype.forEach.call(this.children,function(c){c.classList.toggle("active",c===b);});if(b.dataset.scope==="jadwal"){showJadwal();return;}state.scope=b.dataset.scope;showBerita();render();});
+function showBerita(){document.getElementById("jadwal").hidden=true;els.grid.style.display="";els.info.style.display="";els.cats.style.display="";document.querySelector(".searchrow").style.display="";}
+function showJadwal(){document.getElementById("jadwal").hidden=false;els.grid.style.display="none";els.info.style.display="none";els.cats.style.display="none";els.empty.hidden=true;document.querySelector(".searchrow").style.display="none";loadJadwal();}
 els.cats.addEventListener("click",function(e){var b=e.target.closest(".cat");if(!b)return;state.cat=b.dataset.cat;render();});
-els.q.addEventListener("input",function(){state.q=els.q.value.trim().toLowerCase();if(state.q){state.scope="semua";state.cat="semua";var tabs=document.getElementById("scopeTabs");Array.prototype.forEach.call(tabs.children,function(c){c.classList.toggle("active",c.dataset.scope==="semua");});}render();});
+els.q.addEventListener("input",function(){state.q=els.q.value.trim().toLowerCase();if(state.q){state.scope="semua";state.cat="semua";showBerita();var tabs=document.getElementById("scopeTabs");Array.prototype.forEach.call(tabs.children,function(c){c.classList.toggle("active",c.dataset.scope==="semua");});}render();});
 var jobs=NATIONAL.map(loadNational).concat(INTL.map(loadIntl));
 Promise.all(jobs).then(function(groups){var all=[];groups.forEach(function(g){all=all.concat(g);});var seen={},dedup=[];all.forEach(function(it){var key=(it.link||it.title).toLowerCase();if(!it.title||seen[key])return;seen[key]=1;dedup.push(it);});dedup.sort(function(a,b){return new Date(b.pubDate)-new Date(a.pubDate);});state.items=dedup.length?dedup:FALLBACK;render();});
 renderCats();
+
+/* ===== Jadwal pertandingan ===== */
+var SCHED_CATS=[["semua","Semua"],["bola","⚽ Sepak Bola"],["balap","🏁 MotoGP & Balap"],["badminton","🏸 Badminton"],["mlbb","🎮 MLBB / Esport"]];
+var sched={items:[],cat:"semua",loaded:false,loading:false};
+var schedEls={cats:document.getElementById("schedCats"),info:document.getElementById("schedInfo"),list:document.getElementById("schedList"),empty:document.getElementById("schedEmpty")};
+function wibParts(d){var f=new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric"});var t=new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",hour12:false});return{day:f.format(d),time:t.format(d).replace(".",":")};}
+function schedRow(it){var p=wibParts(it.when);var logo=function(u){return u?'<img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.remove()">':"";};
+ var teams=it.away?logo(it.homeLogo)+"<span>"+esc(it.home)+'</span><span class="vs">VS</span>'+logo(it.awayLogo)+"<span>"+esc(it.away)+"</span>":"<span>"+esc(it.home)+"</span>";
+ return '<div class="match"><div class="time"><b>'+esc(p.time)+'</b><span>WIB</span></div><div class="who"><div class="teams">'+teams+'</div><div class="comp">'+esc(it.comp)+(it.note?" · "+esc(it.note):"")+'</div></div><span class="tagcat '+it.cat+'">'+esc(it.catLabel)+"</span></div>";}
+function renderJadwal(){schedEls.cats.innerHTML=SCHED_CATS.map(function(c){return '<button type="button" class="cat'+(sched.cat===c[0]?" active":"")+'" data-scat="'+c[0]+'">'+c[1]+"</button>";}).join("");
+ var list=sched.items.filter(function(it){return sched.cat==="semua"||it.cat===sched.cat;});
+ schedEls.info.textContent=sched.loading?"Memuat jadwal pertandingan...":list.length+" jadwal mendatang ditampilkan (jam WIB)";
+ schedEls.empty.hidden=list.length>0||sched.loading;
+ var html="",lastDay="";
+ list.forEach(function(it){var day=wibParts(it.when).day;if(day!==lastDay){if(lastDay)html+="</div>";html+='<div class="daygroup"><h3>'+esc(day)+"</h3>";lastDay=day;}html+=schedRow(it);});
+ if(lastDay)html+="</div>";
+ schedEls.list.innerHTML=html;sendH();}
+schedEls.cats.addEventListener("click",function(e){var b=e.target.closest("[data-scat]");if(!b)return;sched.cat=b.dataset.scat;renderJadwal();});
+function tsdbEvent(e,cat,label){var ts=e.strTimestamp||((e.dateEvent||"")+"T"+(e.strTime||"00:00:00"));var when=new Date(ts.length===19?ts+"Z":ts);
+ return{when:when,home:e.strHomeTeam||e.strEvent||"",away:e.strAwayTeam||"",homeLogo:e.strHomeTeamBadge||"",awayLogo:e.strAwayTeamBadge||"",comp:e.strLeague||"",note:e.strVenue||"",cat:cat,catLabel:label};}
+function loadTsdbLeague(id,cat,label){return fetch("https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id="+id).then(function(r){return r.json();}).then(function(j){return (j.events||[]).map(function(e){return tsdbEvent(e,cat,label);});}).catch(function(){return[];});}
+function loadTsdbDays(){var jobs=[],keep=/indonesian|premier league|la liga|serie a|bundesliga|ligue 1|champions league|asean|motogp|formula/i;
+ for(var i=0;i<7;i++){var d=new Date(Date.now()+i*864e5);var ds=d.toISOString().slice(0,10);
+  ["Soccer","Motorsport","Badminton"].forEach(function(sp){jobs.push(fetch("https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d="+ds+"&s="+sp).then(function(r){return r.json();}).then(function(j){return (j.events||[]).filter(function(e){return keep.test((e.strLeague||"")+" "+(e.strEvent||""));}).map(function(e){var cat=sp==="Badminton"?"badminton":(sp==="Motorsport"?"balap":"bola");var label=cat==="badminton"?"Badminton":(cat==="balap"?"MotoGP & Balap":"Sepak Bola");return tsdbEvent(e,cat,label);});}).catch(function(){return[];}));});}
+ return Promise.all(jobs).then(function(g){var all=[];g.forEach(function(x){all=all.concat(x);});return all;});}
+function loadMlbb(){var jobs=[];
+ jobs.push(fetch("https://mpl.mlbbhub.com/api/v2/events/m8").then(function(r){return r.json();}).then(function(j){
+   var times={};(j.days||[]).forEach(function(d){times[d.day]=(d.utc_times||[]).slice();});
+   var perDay={};
+   return (j.matches||[]).filter(function(m){return !m.completed;}).map(function(m){var idx=perDay[m.day]||0;perDay[m.day]=idx+1;var t=(times[m.day]||[])[idx];
+     return{when:t?new Date(t):new Date(m.day+"T05:00:00Z"),home:m.team_a||"TBD",away:m.team_b||"TBD",homeLogo:"",awayLogo:"",comp:"MLBB M8 World Championship"+(m.label?" · "+m.label:""),note:"",cat:"mlbb",catLabel:"MLBB"};});
+ }).catch(function(){return[];}));
+ jobs.push(fetch("https://mpl.mlbbhub.com/api/v2/regions/id/seasons/current/matches?status=upcoming").then(function(r){return r.json();}).then(function(j){
+   return (j.data||[]).map(function(m){return{when:new Date(m.scheduledAt),home:(m.teamA&&m.teamA.name)||"TBD",away:(m.teamB&&m.teamB.name)||"TBD",homeLogo:m.teamA&&m.teamA.crest?"https://mpl.mlbbhub.com"+m.teamA.crest:"",awayLogo:m.teamB&&m.teamB.crest?"https://mpl.mlbbhub.com"+m.teamB.crest:"",comp:"MPL Indonesia"+(m.stage&&m.stage.name?" · "+m.stage.name:"")+(m.bestOf?" · BO"+m.bestOf:""),note:"",cat:"mlbb",catLabel:"MLBB"};});
+ }).catch(function(){return[];}));
+ return Promise.all(jobs).then(function(g){var all=[];g.forEach(function(x){all=all.concat(x);});return all;});}
+function loadJadwal(){if(sched.loaded||sched.loading){renderJadwal();return;}sched.loading=true;renderJadwal();
+ var jobs=[loadTsdbLeague(4790,"bola","Sepak Bola"),loadTsdbLeague(4328,"bola","Sepak Bola"),loadTsdbLeague(4335,"bola","Sepak Bola"),loadTsdbLeague(4332,"bola","Sepak Bola"),loadTsdbLeague(4331,"bola","Sepak Bola"),loadTsdbLeague(4334,"bola","Sepak Bola"),loadTsdbLeague(4480,"bola","Sepak Bola"),loadTsdbLeague(4407,"balap","MotoGP"),loadTsdbLeague(4370,"balap","Balap"),loadTsdbDays(),loadMlbb()];
+ Promise.all(jobs).then(function(groups){var all=[];groups.forEach(function(g){all=all.concat(g);});
+  var now=Date.now()-3*3600*1000,seen={},out=[];
+  all.forEach(function(it){if(!it.home||isNaN(it.when)||it.when.getTime()<now)return;var key=it.when.toISOString()+"|"+it.home+"|"+it.away;if(seen[key])return;seen[key]=1;out.push(it);});
+  out.sort(function(a,b){return a.when-b.when;});
+  sched.items=out.slice(0,120);sched.loaded=true;sched.loading=false;renderJadwal();});}
+
 function sendH(){try{parent.postMessage({type:"berita-olahraga-height",height:document.documentElement.scrollHeight},"*");}catch(e){}}
 window.addEventListener("load",sendH);window.addEventListener("resize",sendH);
 if(window.ResizeObserver)new ResizeObserver(sendH).observe(document.body);
